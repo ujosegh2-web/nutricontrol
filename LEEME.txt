@@ -1,0 +1,30 @@
+# NutriControl – versión instalable para iPhone
+
+Esta es una Progressive Web App (PWA). No es una app publicada en App Store.
+
+## Publicación necesaria
+Para instalarla desde el iPhone necesita estar publicada en una dirección HTTPS. El ZIP contiene:
+- index.html: aplicación
+- manifest.webmanifest: configuración instalable
+- sw.js: funcionamiento básico sin conexión después de la primera carga
+- icon-192.png e icon-512.png: iconos
+
+Una forma sencilla de publicarla gratis es GitHub Pages:
+1. Crea una cuenta en https://github.com si no tienes una.
+2. Crea un repositorio público llamado `nutricontrol`.
+3. Sube todos los archivos de este ZIP a la raíz del repositorio.
+4. En Settings > Pages, en Build and deployment, selecciona Deploy from a branch, branch `main`, folder `/ (root)`, y guarda.
+5. Espera a que GitHub Pages publique el sitio. La dirección tendrá formato `https://TU-USUARIO.github.io/nutricontrol/`.
+
+## Instalar en iPhone
+1. Abre la dirección publicada en Safari (no dentro de una vista de Instagram/WhatsApp).
+2. Pulsa Compartir (cuadrado con flecha hacia arriba).
+3. Desplázate y elige “Añadir a pantalla de inicio”.
+4. Deja activada la opción “Abrir como app” si aparece y pulsa Añadir.
+5. Abre NutriControl desde el icono nuevo.
+
+## Datos
+Los registros se guardan en el almacenamiento local del navegador/dispositivo. No borres los datos de Safari ni cambies de dispositivo si quieres conservarlos. Esta versión no sincroniza datos entre dispositivos y no tiene cuenta de usuario.
+
+## Importante
+Las calorías y macros son estimaciones. Las equivalencias de alimentos son aproximadas; revisa etiquetas y pesos reales. Consulta con un profesional de salud para adaptar objetivos si tienes condiciones médicas.

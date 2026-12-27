@@ -1,0 +1,10 @@
+{
+  "name": "NutriControl - Control nutricional",
+  "short_name": "NutriControl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#10251f",
+  "description": "Calculadora diaria de calorías, macros y porciones."
+}

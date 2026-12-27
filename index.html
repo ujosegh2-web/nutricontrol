@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10251f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NutriControl">
+  <meta name="description" content="Control diario de calorías, proteínas, carbohidratos, grasas y porciones.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>NutriControl</title>
+  <style>
+    :root{--bg:#f3f6f4;--card:#fff;--ink:#17251f;--muted:#65736c;--green:#178653;--blue:#367fc4;--gold:#c58b25;--line:#e4ebe6;--danger:#b64242}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    .wrap{max-width:720px;margin:auto;padding:18px 15px 36px}
+    header{background:#10251f;color:#fff;border-radius:22px;padding:22px;margin-bottom:16px}
+    header .eyebrow{font-size:11px;letter-spacing:.14em;font-weight:700;color:#a9d8bd}
+    h1{font-size:29px;margin:7px 0 4px} header p{color:#d0ded6;margin:0;font-size:14px;line-height:1.45}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 3px 12px #183c2810}
+    h2{font-size:18px;margin:0 0 13px} h3{font-size:14px;margin:0 0 7px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+    input,select{width:100%;border:1px solid #d9e2dc;border-radius:11px;padding:12px;font-size:16px;background:#fff;color:var(--ink);min-width:0}
+    button{border:0;border-radius:12px;padding:13px 15px;font-size:15px;font-weight:700;background:var(--green);color:#fff;cursor:pointer}
+    button.secondary{background:#edf3ef;color:#234234;border:1px solid var(--line)}
+    button.danger{background:#fff0f0;color:var(--danger);border:1px solid #f0d4d4}
+    .full{width:100%;margin-top:12px}
+    .summary{background:#f0f7f2;border-radius:14px;padding:15px;margin-bottom:12px}
+    .big{font-size:32px;font-weight:800;letter-spacing:-1px;color:var(--green)}
+    .muted{color:var(--muted);font-size:12px;line-height:1.45}
+    .macro-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .macro{background:#f8faf8;border:1px solid var(--line);border-radius:13px;padding:12px 9px}
+    .macro strong{font-size:22px;display:block}.macro span{font-size:12px;color:var(--muted)}
+    .bar{height:9px;background:#e9efeb;border-radius:20px;overflow:hidden;margin:7px 0 4px}.fill{height:100%;border-radius:20px}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .meal{padding:11px 0;border-bottom:1px solid var(--line)}.meal:last-child{border:0}
+    .foodrow{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+    .foodrow:last-child{border:0}
+    .tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap;padding:10px 13px;font-size:13px}
+    .tabs button.active{background:#10251f;color:#fff}
+    .hidden{display:none!important}
+    .pill{font-size:11px;color:#176b43;background:#e7f4eb;padding:5px 8px;border-radius:20px}
+    .note{font-size:12px;color:var(--muted);line-height:1.5}
+    .food-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .food-choice{border:1px solid var(--line);border-radius:12px;padding:11px;background:#fff;text-align:left;color:var(--ink)}
+    .food-choice small{display:block;color:var(--muted);font-weight:400;margin-top:4px}
+    .install{border:1px solid #cfe3d5;background:#f0f8f2;border-radius:14px;padding:13px;font-size:13px;line-height:1.5}
+    footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+    @media(min-width:600px){.grid.three{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">TU CONTROL NUTRICIONAL</div>
+    <h1>NutriControl</h1>
+    <p>Organiza tus comidas, calcula porciones y sigue tus objetivos diarios.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="active" data-tab="hoy">Mi día</button>
+    <button data-tab="porciones">Porciones</button>
+    <button data-tab="perfil">Mi perfil</button>
+    <button data-tab="historial">Historial</button>
+  </div>
+
+  <section id="hoy">
+    <div class="card">
+      <div class="row"><h2>Objetivo de hoy</h2><span class="pill" id="goalTag">Déficit moderado</span></div>
+      <div class="summary">
+        <div class="muted">Objetivo diario de calorías</div>
+        <div class="big" id="targetKcal">2.900 kcal</div>
+        <div class="muted" id="burnLine">Gasto estimado: — kcal</div>
+      </div>
+      <div class="macro-grid">
+        <div class="macro"><strong id="targetP">190 g</strong><span>Proteínas</span></div>
+        <div class="macro"><strong id="targetC">330 g</strong><span>Carbohidratos</span></div>
+        <div class="macro"><strong id="targetF">91 g</strong><span>Grasas</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Lo que llevas consumido</h2>
+      <div class="row"><b>Calorías</b><b id="calProgress">0 / 2.900 kcal</b></div>
+      <div class="bar"><div class="fill" id="calBar" style="width:0;background:var(--green)"></div></div>
+      <div class="muted" id="calRemain">2.900 kcal disponibles</div>
+      <div style="height:13px"></div>
+      <div id="macroProgress"></div>
+    </div>
+
+    <div class="card">
+      <h2>Registrar alimento o plato</h2>
+      <div class="grid">
+        <div style="grid-column:1/-1"><label>Nombre</label><input id="foodName" placeholder="Ej. Pollo con arroz"></div>
+        <div><label>Porción (g, opcional)</label><input id="foodGrams" type="number" min="0" placeholder="Ej. 150"></div>
+        <div><label>Calorías (kcal)</label><input id="foodKcal" type="number" min="0" placeholder="Ej. 450"></div>
+        <div><label>Proteína (g)</label><input id="foodP" type="number" min="0" step=".1" placeholder="Ej. 35"></div>
+        <div><label>Carbohidratos (g)</label><input id="foodC" type="number" min="0" step=".1" placeholder="Ej. 50"></div>
+        <div><label>Grasas (g)</label><input id="foodF" type="number" min="0" step=".1" placeholder="Ej. 12"></div>
+      </div>
+      <button class="full" id="addFood">+ Añadir al día</button>
+      <p class="note">Introduce los valores de la cantidad que realmente comiste. Puedes obtenerlos de la etiqueta o de una base de datos nutricional.</p>
+    </div>
+
+    <div class="card">
+      <div class="row"><h2>Comidas registradas</h2><button class="secondary" id="clearDay" style="padding:8px 10px;font-size:12px">Vaciar día</button></div>
+      <div id="foodLog" class="muted">Todavía no has registrado alimentos.</div>
+    </div>
+  </section>
+
+  <section id="porciones" class="hidden">
+    <div class="card">
+      <h2>Proteína por comida</h2>
+      <div class="grid">
+        <div><label>Comidas al día</label><select id="mealCount"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></div>
+        <div><label>Proteína diaria objetivo</label><input id="proteinGoal" type="number" min="1" value="190"></div>
+      </div>
+      <div class="summary" style="margin-top:13px">
+        <div class="muted">Proteína aproximada por comida</div>
+        <div class="big" id="proteinPerMeal">38 g</div>
+      </div>
+      <h3>¿Cuánto alimento equivale a esa proteína?</h3>
+      <p class="note">Selecciona una fuente de proteína. Los gramos son aproximados y varían según el corte, marca y preparación.</p>
+      <div class="food-grid" id="proteinFoods"></div>
+      <div class="summary" id="portionAnswer" style="margin-top:13px">Selecciona un alimento para calcular la porción.</div>
+    </div>
+    <div class="card">
+      <h2>Guía rápida de porciones</h2>
+      <p class="note">Las porciones son referencias orientativas por cada 100 g de alimento cocido o listo para comer.</p>
+      <div id="portionTable"></div>
+    </div>
+  </section>
+
+  <section id="perfil" class="hidden">
+    <div class="card">
+      <h2>Datos y cálculo nutricional</h2>
+      <div class="grid">
+        <div><label>Peso (kg)</label><input id="weight" type="number" value="110" min="1"></div>
+        <div><label>Estatura (cm)</label><input id="height" type="number" value="180" min="1"></div>
+        <div><label>Edad</label><input id="age" type="number" value="39" min="1"></div>
+        <div><label>Sexo</label><select id="sex"><option>Hombre</option><option>Mujer</option></select></div>
+        <div style="grid-column:1/-1"><label>Actividad general</label>
+          <select id="activity">
+            <option value="1.2">Sedentaria</option>
+            <option value="1.375">Ligera</option>
+            <option value="1.55">Moderada</option>
+            <option value="1.725" selected>Muy activa (trabajo físico + gimnasio)</option>
+            <option value="1.9">Extremadamente activa</option>
+          </select>
+        </div>
+        <div><label>Déficit calórico</label><select id="deficit"><option value="10">10 %</option><option value="15" selected>15 %</option><option value="20">20 %</option></select></div>
+        <div><label>Proteína (g/kg)</label><select id="proteinFactor"><option value="1.6">1,6</option><option value="1.8" selected>1,8</option><option value="2">2,0</option></select></div>
+      </div>
+      <button class="full" id="saveProfile">Guardar y recalcular</button>
+      <p class="note">Estimación inicial con Mifflin-St Jeor. El factor de actividad es aproximado: confirma el resultado observando el promedio de peso durante 2–3 semanas.</p>
+    </div>
+  </section>
+
+  <section id="historial" class="hidden">
+    <div class="card">
+      <h2>Historial de peso</h2>
+      <div class="grid">
+        <div><label>Registrar peso (kg)</label><input id="newWeight" type="number" min="1" step=".1" placeholder="Ej. 109.5"></div>
+        <div style="display:flex;align-items:end"><button id="addWeight" class="full" style="margin:0">Guardar peso</button></div>
+      </div>
+      <div id="weightHistory" style="margin-top:14px" class="muted">Aún no hay registros.</div>
+    </div>
+    <div class="card">
+      <h2>Historial de cintura</h2>
+      <div class="grid">
+        <div><label>Cintura (cm)</label><input id="newWaist" type="number" min="1" step=".1" placeholder="Ej. 104"></div>
+        <div style="display:flex;align-items:end"><button id="addWaist" class="full" style="margin:0">Guardar medida</button></div>
+      </div>
+      <div id="waistHistory" style="margin-top:14px" class="muted">Aún no hay registros.</div>
+    </div>
+  </section>
+
+  <div class="install">
+    <b>Instalación en iPhone:</b> publica esta app en una dirección HTTPS, ábrela en Safari, toca Compartir y elige «Añadir a pantalla de inicio». Después podrás abrirla desde su icono. Los datos se guardan localmente en este dispositivo.
+  </div>
+  <footer>NutriControl · Herramienta de apoyo, no sustituye la valoración de un nutricionista.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const STORE='nutricontrol-v1';
+const today=()=>new Date().toISOString().slice(0,10);
+let state=JSON.parse(localStorage.getItem(STORE)||'{}');
+state.profile=state.profile||{weight:110,height:180,age:39,sex:'Hombre',activity:1.725,deficit:15,proteinFactor:1.8};
+state.days=state.days||{};state.weights=state.weights||[];state.waists=state.waists||[];
+const foods=[
+ {name:'Pechuga de pollo cocida',p:31,unit:'g'},
+ {name:'Pavo cocido',p:29,unit:'g'},
+ {name:'Atún al natural escurrido',p:26,unit:'g'},
+ {name:'Salmón cocido',p:25,unit:'g'},
+ {name:'Carne magra cocida',p:26,unit:'g'},
+ {name:'Huevo entero',p:13,unit:'g'},
+ {name:'Yogur griego natural',p:10,unit:'g'},
+ {name:'Queso cottage',p:12,unit:'g'},
+ {name:'Lentejas cocidas',p:9,unit:'g'}
+];
+let selectedFood=foods[0];
+function save(){localStorage.setItem(STORE,JSON.stringify(state))}
+function profile(){return state.profile}
+function calc(){
+ const p=profile(),bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==='Hombre'?5:-161);
+ const tdee=bmr*Number(p.activity),kcal=Math.round(tdee*(1-Number(p.deficit)/100));
+ const protein=Math.round(p.weight*Number(p.proteinFactor)),fat=Math.round(p.weight*.8);
+ const carbs=Math.max(0,Math.round((kcal-protein*4-fat*9)/4));
+ return {bmr,tdee,kcal,protein,fat,carbs};
+}
+function day(){return state.days[today()]||(state.days[today()]=[])}
+function sum(){return day().reduce((a,x)=>({kcal:a.kcal+x.kcal,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{kcal:0,p:0,c:0,f:0})}
+function pct(v,t){return Math.min(100,Math.max(0,t?100*v/t:0))}
+function render(){
+ const c=calc(),s=sum();
+ $('targetKcal').textContent=c.kcal.toLocaleString('es-ES')+' kcal';
+ $('burnLine').textContent='Gasto estimado: '+Math.round(c.tdee).toLocaleString('es-ES')+' kcal · Basal: '+Math.round(c.bmr).toLocaleString('es-ES')+' kcal';
+ $('targetP').textContent=c.protein+' g';$('targetC').textContent=c.carbs+' g';$('targetF').textContent=c.fat+' g';
+ $('calProgress').textContent=Math.round(s.kcal)+' / '+c.kcal.toLocaleString('es-ES')+' kcal';
+ $('calBar').style.width=pct(s.kcal,c.kcal)+'%';
+ $('calRemain').textContent=Math.abs(c.kcal-s.kcal).toLocaleString('es-ES')+' kcal '+(s.kcal<=c.kcal?'disponibles':'por encima del objetivo');
+ $('macroProgress').innerHTML=[
+  ['Proteínas',s.p,c.protein,'var(--green)'],['Carbohidratos',s.c,c.carbs,'var(--blue)'],['Grasas',s.f,c.fat,'var(--gold)']
+ ].map(([n,v,t,col])=>`<div style="margin:12px 0"><div class="row"><b>${n}</b><b>${v.toFixed(1)} / ${t} g</b></div><div class="bar"><div class="fill" style="width:${pct(v,t)}%;background:${col}"></div></div><div class="muted">${Math.abs(t-v).toFixed(1)} g ${v<=t?'restantes':'por encima'}</div></div>`).join('');
+ $('foodLog').innerHTML=day().length?day().map((x,i)=>`<div class="foodrow"><div><b>${esc(x.name)}</b><div class="muted">P ${x.p} g · C ${x.c} g · G ${x.f} g${x.grams?' · '+x.grams+' g':''}</div></div><div style="text-align:right;white-space:nowrap"><b>${x.kcal} kcal</b><br><button class="danger" style="padding:5px 8px;font-size:11px;margin-top:5px" onclick="removeFood(${i})">Quitar</button></div></div>`).join(''):'Todavía no has registrado alimentos.';
+ $('proteinGoal').value=c.protein;
+ renderPortions();renderHistory();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.removeFood=i=>{day().splice(i,1);save();render()};
+function renderPortions(){
+ const goal=Number($('proteinGoal').value)||calc().protein,n=Number($('mealCount').value)||5,per=goal/n;
+ $('proteinPerMeal').textContent=per.toFixed(0)+' g';
+ $('proteinFoods').innerHTML=foods.map((f,i)=>`<button class="food-choice" data-food="${i}">${f.name}<small>${f.p} g proteína / 100 g</small></button>`).join('');
+ document.querySelectorAll('[data-food]').forEach(b=>b.addEventListener('click',()=>{selectedFood=foods[Number(b.dataset.food)];$('portionAnswer').innerHTML=`<div class="muted">Para obtener aproximadamente ${per.toFixed(0)} g de proteína:</div><div class="big">${Math.round(per/selectedFood.p*100)} g</div><b>${selectedFood.name}</b><div class="muted">Estimación calculada con ${selectedFood.p} g de proteína por cada 100 g.</div>`}));
+ $('portionTable').innerHTML=foods.map(f=>`<div class="foodrow"><span>${f.name}</span><b>${f.p} g / 100 g</b></div>`).join('');
+}
+function renderHistory(){
+ $('weightHistory').innerHTML=state.weights.length?state.weights.slice().reverse().map(x=>`<div class="foodrow"><span>${x.date}</span><b>${x.value} kg</b></div>`).join(''):'Aún no hay registros.';
+ $('waistHistory').innerHTML=state.waists.length?state.waists.slice().reverse().map(x=>`<div class="foodrow"><span>${x.date}</span><b>${x.value} cm</b></div>`).join(''):'Aún no hay registros.';
+}
+function fillProfile(){
+ const p=profile();['weight','height','age','sex','activity','deficit','proteinFactor'].forEach(k=>$(k).value=p[k]);
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+ ['hoy','porciones','perfil','historial'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
+}));
+$('addFood').addEventListener('click',()=>{
+ const name=$('foodName').value.trim(),kcal=Number($('foodKcal').value),p=Number($('foodP').value),c=Number($('foodC').value),f=Number($('foodF').value),grams=Number($('foodGrams').value)||0;
+ if(!name||![$('foodKcal').value,$('foodP').value,$('foodC').value,$('foodF').value].every(x=>x!=='' )||[kcal,p,c,f].some(x=>!Number.isFinite(x)||x<0)){alert('Completa el nombre, calorías y los tres macronutrientes con valores válidos.');return}
+ day().push({name,kcal,p,c,f,grams});save();['foodName','foodKcal','foodP','foodC','foodF','foodGrams'].forEach(id=>$(id).value='');render();
+});
+$('clearDay').addEventListener('click',()=>{if(confirm('¿Vaciar todos los alimentos registrados hoy?')){state.days[today()]=[];save();render()}});
+$('saveProfile').addEventListener('click',()=>{
+ const p={weight:Number($('weight').value),height:Number($('height').value),age:Number($('age').value),sex:$('sex').value,activity:Number($('activity').value),deficit:Number($('deficit').value),proteinFactor:Number($('proteinFactor').value)};
+ if(Object.values(p).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v<=0))){alert('Revisa tus datos: deben ser números mayores que cero.');return}
+ state.profile=p;save();render();alert('Perfil guardado y objetivos recalculados.');
+});
+$('mealCount').addEventListener('change',renderPortions);$('proteinGoal').addEventListener('input',renderPortions);
+$('addWeight').addEventListener('click',()=>{let v=Number($('newWeight').value);if(v>0){state.weights.push({date:today(),value:v});save();$('newWeight').value='';renderHistory()}});
+$('addWaist').addEventListener('click',()=>{let v=Number($('newWaist').value);if(v>0){state.waists.push({date:today(),value:v});save();$('newWaist').value='';renderHistory()}});
+fillProfile();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
