@@ -1,10 +1,10 @@
-# NutriControl – versión instalable para iPhone
+# NutriControl – versión 2 con porciones inteligentes y menús
 
-Esta es una Progressive Web App (PWA). No es una app publicada en App Store.
+Esta es una Progressive Web App (PWA). No es una app publicada en App Store. Incluye calculadora de platos y tres propuestas por comida para desayuno, merienda, almuerzo y cena.
 
 ## Publicación necesaria
 Para instalarla desde el iPhone necesita estar publicada en una dirección HTTPS. El ZIP contiene:
-- index.html: aplicación
+- index.html: aplicación con calculadora de platos y planificador de menús
 - manifest.webmanifest: configuración instalable
 - sw.js: funcionamiento básico sin conexión después de la primera carga
 - icon-192.png e icon-512.png: iconos

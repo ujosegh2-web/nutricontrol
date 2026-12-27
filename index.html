@@ -62,6 +62,7 @@
   <div class="tabs" role="tablist">
     <button class="active" data-tab="hoy">Mi día</button>
     <button data-tab="porciones">Porciones</button>
+    <button data-tab="menus">Menús</button>
     <button data-tab="perfil">Mi perfil</button>
     <button data-tab="historial">Historial</button>
   </div>
@@ -125,11 +126,29 @@
       <p class="note">Selecciona una fuente de proteína. Los gramos son aproximados y varían según el corte, marca y preparación.</p>
       <div class="food-grid" id="proteinFoods"></div>
       <div class="summary" id="portionAnswer" style="margin-top:13px">Selecciona un alimento para calcular la porción.</div>
+      <div style="height:12px"></div>
+      <h2>Arma tu plato completo</h2>
+      <p class="note">Selecciona el tipo de comida y la proteína. NutriControl estimará cuánto añadir de carbohidratos y grasas para acercarte a los macros asignados a esa comida.</p>
+      <div class="grid">
+        <div><label>Comida</label><select id="plateMeal"><option value="breakfast">Desayuno</option><option value="snack">Merienda</option><option value="lunch">Almuerzo</option><option value="dinner">Cena</option></select></div>
+        <div><label>Proteína</label><select id="plateProtein"></select></div>
+        <div><label>Carbohidrato</label><select id="plateCarb"></select></div>
+        <div><label>Grasa saludable</label><select id="plateFat"></select></div>
+      </div>
+      <div class="summary" id="plateResult" style="margin-top:13px">Selecciona los alimentos para calcular tu plato.</div>
     </div>
     <div class="card">
       <h2>Guía rápida de porciones</h2>
       <p class="note">Las porciones son referencias orientativas por cada 100 g de alimento cocido o listo para comer.</p>
       <div id="portionTable"></div>
+    </div>
+  </section>
+
+  <section id="menus" class="hidden">
+    <div class="card">
+      <h2>Ideas de menú para hoy</h2>
+      <p class="note">Tres alternativas para cada momento del día. Las porciones se calculan con tus objetivos actuales y son aproximadas; puedes cambiar los alimentos en «Porciones» para armar otro plato.</p>
+      <div id="dailyMenus"></div>
     </div>
   </section>
 
@@ -146,12 +165,12 @@
             <option value="1.2">Sedentaria</option>
             <option value="1.375">Ligera</option>
             <option value="1.55">Moderada</option>
-            <option value="1.725" selected>Muy activa (trabajo físico + gimnasio)</option>
+            <option value="1.675" selected>Muy activa (trabajo físico + gimnasio)</option>
             <option value="1.9">Extremadamente activa</option>
           </select>
         </div>
         <div><label>Déficit calórico</label><select id="deficit"><option value="10">10 %</option><option value="15" selected>15 %</option><option value="20">20 %</option></select></div>
-        <div><label>Proteína (g/kg)</label><select id="proteinFactor"><option value="1.6">1,6</option><option value="1.8" selected>1,8</option><option value="2">2,0</option></select></div>
+        <div><label>Proteína (g/kg)</label><select id="proteinFactor"><option value="1.6">1,6</option><option value="1.73" selected>1,73</option><option value="1.8">1,8</option><option value="2">2,0</option></select></div>
       </div>
       <button class="full" id="saveProfile">Guardar y recalcular</button>
       <p class="note">Estimación inicial con Mifflin-St Jeor. El factor de actividad es aproximado: confirma el resultado observando el promedio de peso durante 2–3 semanas.</p>
@@ -187,18 +206,35 @@ const $=id=>document.getElementById(id);
 const STORE='nutricontrol-v1';
 const today=()=>new Date().toISOString().slice(0,10);
 let state=JSON.parse(localStorage.getItem(STORE)||'{}');
-state.profile=state.profile||{weight:110,height:180,age:39,sex:'Hombre',activity:1.725,deficit:15,proteinFactor:1.8};
+state.profile=state.profile||{weight:110,height:180,age:39,sex:'Hombre',activity:1.675,deficit:15,proteinFactor:1.73};
+// Migra los valores iniciales de la primera versión sin sobrescribir perfiles personalizados.
+if(state.profile.weight===110&&state.profile.height===180&&state.profile.age===39&&state.profile.sex==='Hombre'&&state.profile.activity===1.725&&state.profile.deficit===15&&state.profile.proteinFactor===1.8){state.profile.activity=1.675;state.profile.proteinFactor=1.73;}
 state.days=state.days||{};state.weights=state.weights||[];state.waists=state.waists||[];
 const foods=[
- {name:'Pechuga de pollo cocida',p:31,unit:'g'},
- {name:'Pavo cocido',p:29,unit:'g'},
- {name:'Atún al natural escurrido',p:26,unit:'g'},
- {name:'Salmón cocido',p:25,unit:'g'},
- {name:'Carne magra cocida',p:26,unit:'g'},
- {name:'Huevo entero',p:13,unit:'g'},
- {name:'Yogur griego natural',p:10,unit:'g'},
- {name:'Queso cottage',p:12,unit:'g'},
- {name:'Lentejas cocidas',p:9,unit:'g'}
+ {name:'Pechuga de pollo cocida',p:31,c:0,f:3.6},
+ {name:'Pavo cocido',p:29,c:0,f:1.5},
+ {name:'Atún al natural escurrido',p:26,c:0,f:1},
+ {name:'Salmón cocido',p:25,c:0,f:13},
+ {name:'Carne magra cocida',p:26,c:0,f:8},
+ {name:'Huevo entero',p:13,c:1.1,f:11},
+ {name:'Yogur griego natural',p:10,c:4,f:0.4},
+ {name:'Queso cottage',p:12,c:3.4,f:4.3},
+ {name:'Lentejas cocidas',p:9,c:20,f:0.4}
+];
+const carbFoods=[
+ {name:'Arroz cocido',p:2.7,c:28,f:0.3},
+ {name:'Papa cocida',p:2,c:20,f:0.1},
+ {name:'Batata cocida',p:1.6,c:20,f:0.1},
+ {name:'Avena (seca)',p:17,c:66,f:7},
+ {name:'Pan integral',p:13,c:43,f:4},
+ {name:'Banana',p:1.1,c:23,f:0.3},
+ {name:'Quinoa cocida',p:4.4,c:21,f:1.9}
+];
+const fatFoods=[
+ {name:'Aceite de oliva',p:0,c:0,f:100},
+ {name:'Aguacate',p:2,c:9,f:15},
+ {name:'Almendras',p:21,c:22,f:50},
+ {name:'Nueces',p:15,c:14,f:65}
 ];
 let selectedFood=foods[0];
 function save(){localStorage.setItem(STORE,JSON.stringify(state))}
@@ -206,7 +242,7 @@ function profile(){return state.profile}
 function calc(){
  const p=profile(),bmr=10*p.weight+6.25*p.height-5*p.age+(p.sex==='Hombre'?5:-161);
  const tdee=bmr*Number(p.activity),kcal=Math.round(tdee*(1-Number(p.deficit)/100));
- const protein=Math.round(p.weight*Number(p.proteinFactor)),fat=Math.round(p.weight*.8);
+ const protein=Math.round(p.weight*Number(p.proteinFactor)),fat=Math.round(p.weight*.83);
  const carbs=Math.max(0,Math.round((kcal-protein*4-fat*9)/4));
  return {bmr,tdee,kcal,protein,fat,carbs};
 }
@@ -226,7 +262,7 @@ function render(){
  ].map(([n,v,t,col])=>`<div style="margin:12px 0"><div class="row"><b>${n}</b><b>${v.toFixed(1)} / ${t} g</b></div><div class="bar"><div class="fill" style="width:${pct(v,t)}%;background:${col}"></div></div><div class="muted">${Math.abs(t-v).toFixed(1)} g ${v<=t?'restantes':'por encima'}</div></div>`).join('');
  $('foodLog').innerHTML=day().length?day().map((x,i)=>`<div class="foodrow"><div><b>${esc(x.name)}</b><div class="muted">P ${x.p} g · C ${x.c} g · G ${x.f} g${x.grams?' · '+x.grams+' g':''}</div></div><div style="text-align:right;white-space:nowrap"><b>${x.kcal} kcal</b><br><button class="danger" style="padding:5px 8px;font-size:11px;margin-top:5px" onclick="removeFood(${i})">Quitar</button></div></div>`).join(''):'Todavía no has registrado alimentos.';
  $('proteinGoal').value=c.protein;
- renderPortions();renderHistory();
+ renderPortions();renderPlate();renderMenus();renderHistory();
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.removeFood=i=>{day().splice(i,1);save();render()};
@@ -237,6 +273,51 @@ function renderPortions(){
  document.querySelectorAll('[data-food]').forEach(b=>b.addEventListener('click',()=>{selectedFood=foods[Number(b.dataset.food)];$('portionAnswer').innerHTML=`<div class="muted">Para obtener aproximadamente ${per.toFixed(0)} g de proteína:</div><div class="big">${Math.round(per/selectedFood.p*100)} g</div><b>${selectedFood.name}</b><div class="muted">Estimación calculada con ${selectedFood.p} g de proteína por cada 100 g.</div>`}));
  $('portionTable').innerHTML=foods.map(f=>`<div class="foodrow"><span>${f.name}</span><b>${f.p} g / 100 g</b></div>`).join('');
 }
+function mealTargets(key){
+ const c=calc(),share={breakfast:.25,snack:.15,lunch:.35,dinner:.25}[key]||.25;
+ return {p:Math.round(c.protein*share),c:Math.round(c.carbs*share),f:Math.round(c.fat*share),kcal:Math.round(c.kcal*share)};
+}
+function fillSelect(id,arr){$(id).innerHTML=arr.map((x,i)=>`<option value="${i}">${x.name}</option>`).join('')}
+function plateAmounts(key,pi,ci,fi){
+ const t=mealTargets(key),pr=foods[pi],ca=carbFoods[ci],fa=fatFoods[fi];
+ const pg=Math.max(0,t.p/(pr.p||1)*100);
+ const pc=pr.c*pg/100,pf=pr.f*pg/100;
+ const cg=Math.max(0,(t.c-pc)/(ca.c||1)*100);
+ const cf=ca.f*cg/100;
+ const fg=Math.max(0,(t.f-pf-cf)/(fa.f||1)*100);
+ const macros={p:pr.p*pg/100+ca.p*cg/100+fa.p*fg/100,c:pc+ca.c*cg/100+fa.c*fg/100,f:pf+cf+fa.f*fg/100};
+ return {t,pg,cg,fg,macros,pr,ca,fa,kcal:Math.round(macros.p*4+macros.c*4+macros.f*9)};
+}
+function renderPlate(){
+ if(!$('plateProtein'))return;
+ fillSelect('plateProtein',foods);fillSelect('plateCarb',carbFoods);fillSelect('plateFat',fatFoods);
+ const update=()=>{
+  const x=plateAmounts($('plateMeal').value,Number($('plateProtein').value),Number($('plateCarb').value),Number($('plateFat').value));
+  $('plateResult').innerHTML=`<div class="muted">Objetivo aproximado para esta comida: ${x.t.p} g proteína · ${x.t.c} g carbohidratos · ${x.t.f} g grasas</div><div class="foodrow"><span>${esc(x.pr.name)}</span><b>${Math.round(x.pg)} g</b></div><div class="foodrow"><span>${esc(x.ca.name)}</span><b>${Math.round(x.cg)} g</b></div><div class="foodrow"><span>${esc(x.fa.name)}</span><b>${Math.round(x.fg)} g</b></div><div class="macro-grid" style="margin-top:10px"><div class="macro"><strong>${x.macros.p.toFixed(0)} g</strong><span>Proteína</span></div><div class="macro"><strong>${x.macros.c.toFixed(0)} g</strong><span>Carbohidratos</span></div><div class="macro"><strong>${x.macros.f.toFixed(0)} g</strong><span>Grasas</span></div></div><div class="muted" style="margin-top:8px">Estimación: ${x.kcal} kcal. Pesos orientativos de alimentos listos para comer, excepto la avena que se pesa seca.</div>`;
+ };
+ ['plateMeal','plateProtein','plateCarb','plateFat'].forEach(id=>$(id).onchange=update);update();
+}
+const menuCombos={
+ breakfast:[['Yogur griego natural','Avena (seca)','Almendras'],['Huevo entero','Pan integral','Aguacate'],['Pechuga de pollo cocida','Batata cocida','Aceite de oliva']],
+ snack:[['Yogur griego natural','Banana','Almendras'],['Queso cottage','Pan integral','Nueces'],['Atún al natural escurrido','Papa cocida','Aguacate']],
+ lunch:[['Pechuga de pollo cocida','Arroz cocido','Aceite de oliva'],['Carne magra cocida','Papa cocida','Aguacate'],['Salmón cocido','Quinoa cocida','Aceite de oliva']],
+ dinner:[['Pavo cocido','Batata cocida','Aguacate'],['Atún al natural escurrido','Arroz cocido','Aceite de oliva'],['Carne magra cocida','Papa cocida','Aceite de oliva']]
+};
+function renderMenus(){
+ if(!$('dailyMenus'))return;
+ const labels={breakfast:'Desayuno',snack:'Merienda',lunch:'Almuerzo',dinner:'Cena'};
+ $('dailyMenus').innerHTML=Object.keys(menuCombos).map(key=>{
+  const t=mealTargets(key);
+  const cards=menuCombos[key].map((combo,i)=>{
+   const pi=foods.findIndex(x=>x.name===combo[0]),ci=carbFoods.findIndex(x=>x.name===combo[1]),fi=fatFoods.findIndex(x=>x.name===combo[2]);
+   const x=plateAmounts(key,pi,ci,fi);
+   const payload={name:labels[key]+' · Opción '+(i+1),kcal:x.kcal,p:x.macros.p,c:x.macros.c,f:x.macros.f,grams:Math.round(x.pg+x.cg+x.fg)};
+   return `<div class="card" style="margin:10px 0;background:#fbfdfb"><div class="row"><b>Opción ${i+1}</b><span class="pill">${x.kcal} kcal aprox.</span></div><div class="foodrow"><span>${esc(x.pr.name)}</span><b>${Math.round(x.pg)} g</b></div><div class="foodrow"><span>${esc(x.ca.name)}</span><b>${Math.round(x.cg)} g</b></div><div class="foodrow"><span>${esc(x.fa.name)}</span><b>${Math.round(x.fg)} g</b></div><div class="muted" style="margin:8px 0">P ${x.macros.p.toFixed(0)} g · C ${x.macros.c.toFixed(0)} g · G ${x.macros.f.toFixed(0)} g</div><button class="full" style="margin-top:4px" onclick='addSuggested(${JSON.stringify(payload).replace(/'/g,"&#39;")})'>Añadir al registro</button></div>`;
+  }).join('');
+  return `<div style="margin-top:18px"><div class="row"><h3>${labels[key]}</h3><span class="muted">${t.p}P · ${t.c}C · ${t.f}G</span></div>${cards}</div>`;
+ }).join('');
+}
+window.addSuggested=x=>{day().push(x);save();render();document.querySelector('[data-tab="hoy"]').click();};
 function renderHistory(){
  $('weightHistory').innerHTML=state.weights.length?state.weights.slice().reverse().map(x=>`<div class="foodrow"><span>${x.date}</span><b>${x.value} kg</b></div>`).join(''):'Aún no hay registros.';
  $('waistHistory').innerHTML=state.waists.length?state.waists.slice().reverse().map(x=>`<div class="foodrow"><span>${x.date}</span><b>${x.value} cm</b></div>`).join(''):'Aún no hay registros.';
@@ -246,7 +327,7 @@ function fillProfile(){
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
- ['hoy','porciones','perfil','historial'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
+ ['hoy','porciones','menus','perfil','historial'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
 }));
 $('addFood').addEventListener('click',()=>{
  const name=$('foodName').value.trim(),kcal=Number($('foodKcal').value),p=Number($('foodP').value),c=Number($('foodC').value),f=Number($('foodF').value),grams=Number($('foodGrams').value)||0;
